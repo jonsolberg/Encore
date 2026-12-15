@@ -24,6 +24,10 @@ public partial class OverlayWindow : Window
     double _opacityTarget = -1;
     int _tick;
     bool _hotkeysOn;
+    bool _fadedOut;      // fully faded: invisible and click-through until the next song
+    bool _clickThroughOn;
+    bool? _wasPlaying;
+    string _lastTrack = "";
 
     const int HK_PLAY = 1, HK_PREV = 2, HK_NEXT = 3, HK_TOGGLE = 4, HK_CLICK = 5;
 
@@ -61,14 +65,15 @@ public partial class OverlayWindow : Window
         bool textOnly = S.Backdrop == Backdrop.TextOnly;
         Card.BorderThickness = new Thickness(textOnly ? 0 : 1);
         TextShadow.Color = (Color)Application.Current.Resources["OverlayShadowColor"];
-        TextShadow.BlurRadius = textOnly ? 8 : 0;
-        TextShadow.Opacity = textOnly ? 0.9 : 0;
+        TextShadow.BlurRadius = 8;
+        TextShadow.Opacity = 0.9;
+        Body.Effect = textOnly ? TextShadow : null;
 
         ArtBox.Visibility = S.ShowArt ? Visibility.Visible : Visibility.Collapsed;
         ControlsRow.Visibility = S.ShowControls ? Visibility.Visible : Visibility.Collapsed;
 
-        Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, S.ClickThrough);
         _ctrlInteract = false;
+        UpdateClickThrough();
 
         RegisterHotkeys(S.Hotkeys);
         _opacityTarget = -1; // force re-evaluation in Tick
@@ -77,7 +82,23 @@ public partial class OverlayWindow : Window
         ApplyPosition();
     }
 
-    void Wake() => _lastWake = DateTime.Now;
+    void Wake()
+    {
+        _lastWake = DateTime.Now;
+        if (_fadedOut)
+        {
+            _fadedOut = false;
+            UpdateClickThrough();
+        }
+    }
+
+    void UpdateClickThrough()
+    {
+        bool on = _fadedOut || (S.ClickThrough && !_ctrlInteract);
+        if (on == _clickThroughOn) return;
+        _clickThroughOn = on;
+        Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, on);
+    }
 
     // ---------- media ----------
 
@@ -85,6 +106,13 @@ public partial class OverlayWindow : Window
     {
         var m = Media.Current;
         bool has = m.HasSession;
+
+        // Come back from a fade on a new song or play/pause.
+        string track = m.SourceId + "|" + m.Title + "|" + m.Artist;
+        if ((_wasPlaying.HasValue && _wasPlaying != m.IsPlaying) || (_lastTrack.Length > 0 && track != _lastTrack))
+            Wake();
+        _wasPlaying = m.IsPlaying;
+        _lastTrack = track;
 
         if (!has)
         {
@@ -136,6 +164,7 @@ public partial class OverlayWindow : Window
         var len = m.Duration;
         double f = len.TotalSeconds > 0 ? pos.TotalSeconds / len.TotalSeconds : 0;
         BarFill.Width = Math.Max(0, BarTrack.ActualWidth * Math.Clamp(f, 0, 1));
+        BarKnob.Margin = new Thickness(Math.Max(0, BarFill.Width - BarKnob.Width / 2), 0, 0, 0);
         PosText.Text = Fmt(pos);
         LenText.Text = Fmt(len);
     }
@@ -235,29 +264,26 @@ public partial class OverlayWindow : Window
         bool hover = false;
         if (IsVisible && Native.GetCursorPos(out var p) && Native.GetWindowRect(_hwnd, out var r))
             hover = p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom;
-        if (hover) Wake();
+        // Hovering keeps it awake, but doesn't bring it back once fully faded out.
+        if (hover && !_fadedOut) _lastWake = DateTime.Now;
 
         // Click-through: holding Ctrl over the overlay makes it clickable.
-        if (S.ClickThrough)
-        {
-            bool ctrl = (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) != 0;
-            bool interact = hover && ctrl;
-            if (interact != _ctrlInteract)
-            {
-                _ctrlInteract = interact;
-                Native.SetExStyle(_hwnd, Native.WS_EX_TRANSPARENT, !interact);
-            }
-        }
+        bool ctrl = S.ClickThrough && hover && (Native.GetAsyncKeyState(Native.VK_CONTROL) & 0x8000) != 0;
+        if (ctrl != _ctrlInteract) _ctrlInteract = ctrl;
+
+        bool idle = S.FadeWhenIdle && (DateTime.Now - _lastWake).TotalSeconds > S.FadeDelay;
+        if (idle && S.FadeCompletely && !_fadedOut) _fadedOut = true;
+        if (!idle) _fadedOut = false;
+        UpdateClickThrough();
 
         double target = S.Opacity;
-        if (S.FadeWhenIdle && (DateTime.Now - _lastWake).TotalSeconds > 6)
-            target = Math.Max(0.12, S.Opacity * 0.25);
+        if (idle) target = S.FadeCompletely ? 0 : Math.Max(0.12, S.Opacity * 0.25);
         if (Math.Abs(target - _opacityTarget) > 0.005)
         {
             bool first = _opacityTarget < 0;
             _opacityTarget = target;
             BeginAnimation(OpacityProperty, new DoubleAnimation(target,
-                TimeSpan.FromMilliseconds(first ? 0 : target < Opacity ? 900 : 200)));
+                TimeSpan.FromMilliseconds(first ? 0 : target < Opacity ? 1200 : 250)));
         }
 
         if (_tick % 4 == 0)
@@ -337,6 +363,9 @@ public partial class OverlayWindow : Window
         if (Bar.ActualWidth > 0) Media.Seek(e.GetPosition(Bar).X / Bar.ActualWidth);
     }
 
+    void Bar_MouseEnter(object sender, MouseEventArgs e) => BarKnob.Visibility = Visibility.Visible;
+    void Bar_MouseLeave(object sender, MouseEventArgs e) => BarKnob.Visibility = Visibility.Hidden;
+
     void SourceText_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
@@ -353,7 +382,7 @@ public partial class OverlayWindow : Window
     {
         Menu.Items.Clear();
         Menu.Items.Add(Item(Loc.T("Settings"), () => App.Instance.OpenSettings()));
-        Menu.Items.Add(new Separator());
+        Menu.Items.Add(new Separator { Style = (Style)FindResource("MenuSeparator") });
         foreach (var c in new[] { Corner.TopLeft, Corner.TopRight, Corner.BottomLeft, Corner.BottomRight })
         {
             var corner = c;
@@ -361,12 +390,12 @@ public partial class OverlayWindow : Window
             mi.IsChecked = S.Corner == c;
             Menu.Items.Add(mi);
         }
-        Menu.Items.Add(new Separator());
+        Menu.Items.Add(new Separator { Style = (Style)FindResource("MenuSeparator") });
         var ct = Item(Loc.T("ClickThroughShort"), () => S.ClickThrough = !S.ClickThrough);
         ct.IsChecked = S.ClickThrough;
         Menu.Items.Add(ct);
         Menu.Items.Add(Item(Loc.T("HideOverlay"), () => S.OverlayVisible = false));
-        Menu.Items.Add(new Separator());
+        Menu.Items.Add(new Separator { Style = (Style)FindResource("MenuSeparator") });
         Menu.Items.Add(Item(Loc.T("Exit"), () => App.Instance.Quit()));
     }
 

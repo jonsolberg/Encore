@@ -74,6 +74,7 @@ public sealed class TrayIcon : IDisposable
         m.Items.Add(Loc.T("About"), null, (_, _) => App.Instance.OpenSettings(about: true));
         m.Items.Add(new WF.ToolStripSeparator());
         m.Items.Add(Loc.T("Exit"), null, (_, _) => App.Instance.Quit());
+        MenuRenderer.Apply(m, Theme.IsDark);
     }
 
     public void SetTooltip(string text)

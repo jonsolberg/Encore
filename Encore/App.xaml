@@ -7,27 +7,37 @@
 
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-        <!-- Round, flat icon button for the overlay -->
+        <!-- Shrinks a button a little while pressed -->
+        <ScaleTransform x:Key="Pressed" ScaleX="0.92" ScaleY="0.92" />
+
+        <!-- Raised round button (previous / next) -->
         <Style x:Key="IconButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource OverlayFg}" />
             <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="16" Background="Transparent">
+                        <Border x:Name="Bd" CornerRadius="17" BorderThickness="1"
+                                Background="{DynamicResource OverlayBtnBg}"
+                                BorderBrush="{DynamicResource OverlayBtnBorder}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="1.5" Direction="270"
+                                                  Color="Black" Opacity="{DynamicResource OverlayBtnShadow}" />
+                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource OverlayHover}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource OverlayBtnHoverBg}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
+                                <Setter TargetName="Bd" Property="RenderTransform" Value="{StaticResource Pressed}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
@@ -38,26 +48,170 @@
             </Setter>
         </Style>
 
+        <!-- Flat button that only shows a soft circle on hover (stop / settings) -->
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Foreground" Value="{DynamicResource OverlaySub}" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="15" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource OverlayHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OverlayFg}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="RenderTransform" Value="{StaticResource Pressed}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Big accent-coloured play/pause button with a soft glow -->
         <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="38" />
+            <Setter Property="Foreground" Value="{DynamicResource OverlayOnAccent}" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="19" Background="{DynamicResource OverlayFg}">
-                            <ContentPresenter TextElement.Foreground="{DynamicResource OverlayBgSolid}"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse x:Name="Glow" Fill="{DynamicResource OverlayAccentFill}">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270"
+                                                      Color="{DynamicResource OverlayAccentColor}" Opacity="0.55" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <!-- glossy top highlight -->
+                            <Ellipse Margin="6,2,6,20" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#50FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Stroke="#30FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Glow" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform" Value="{StaticResource Pressed}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Themed right-click menu for the overlay -->
+        <Style x:Key="MenuSeparator" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Margin="8,4" Background="{DynamicResource MenuLine}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OverlayMenu" TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="HasDropShadow" Value="True" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{DynamicResource MenuBg}" BorderBrush="{DynamicResource MenuLine}"
+                                BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,0,10,10" MinWidth="180">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.3" />
+                            </Border.Effect>
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="OverridesDefaultStyle" Value="True" />
+                    <Setter Property="Foreground" Value="{DynamicResource MenuFg}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="MenuItem">
+                                <Border x:Name="Bd" CornerRadius="4" Padding="6,6,16,6" Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{StaticResource IconFont}"
+                                                   FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                   Visibility="Hidden" />
+                                        <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True"
+                                                          VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHover}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Style.Resources>
+        </Style>
+
+        <!-- Ko-fi "support me" badge, same look as on GitHub -->
+        <Style x:Key="KofiBadge" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="4" ClipToBounds="True" SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#555555" CornerRadius="4,0,0,4" Padding="7,3,6,3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Stroke="White" StrokeThickness="1.3" Width="12" Height="10" Stretch="Uniform"
+                                              VerticalAlignment="Center" Margin="0,0,5,0"
+                                              Data="M1,1 H9 V6 A3,3 0 0 1 6,9 H4 A3,3 0 0 1 1,6 Z M9,2.5 H10.5 A1.75,1.75 0 0 1 10.5,6 H9" />
+                                        <TextBlock Text="Ko-fi" Foreground="White" FontSize="11"
+                                                   FontFamily="Verdana, Segoe UI" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FF5E5B" CornerRadius="0,4,4,0" Padding="6,3,7,3">
+                                    <TextBlock Text="support me" Foreground="White" FontSize="11"
+                                               FontFamily="Verdana, Segoe UI" VerticalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.6" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.35" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

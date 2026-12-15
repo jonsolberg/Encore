@@ -63,6 +63,11 @@ public sealed class Settings : INotifyPropertyChanged
     public bool FadeWhenIdle { get => _fadeWhenIdle; set => Set(ref _fadeWhenIdle, value); }
     public bool HideWhenNoMedia { get => _hideWhenNoMedia; set => Set(ref _hideWhenNoMedia, value); }
     public bool HideInFullscreen { get => _hideInFullscreen; set => Set(ref _hideInFullscreen, value); }
+    bool _fadeCompletely;
+    /// <summary>Fade all the way out; comes back on the next song or play/pause.</summary>
+    public bool FadeCompletely { get => _fadeCompletely; set => Set(ref _fadeCompletely, value); }
+    int _fadeDelay = 6;
+    public int FadeDelay { get => _fadeDelay; set => Set(ref _fadeDelay, Math.Clamp(value, 2, 60)); }
     bool _overlayVisible = true;
     public bool OverlayVisible { get => _overlayVisible; set => Set(ref _overlayVisible, value); }
     bool _hotkeys = true;

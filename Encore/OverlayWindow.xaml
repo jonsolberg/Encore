@@ -18,7 +18,7 @@
             <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1" />
         </Border.LayoutTransform>
         <Border.ContextMenu>
-            <ContextMenu x:Name="Menu" />
+            <ContextMenu x:Name="Menu" Style="{StaticResource OverlayMenu}" />
         </Border.ContextMenu>
 
         <Grid x:Name="Body" Width="300">
@@ -38,6 +38,9 @@
             <!-- Album art -->
             <Border x:Name="ArtBox" Width="64" Height="64" CornerRadius="8" Margin="0,0,12,0"
                     VerticalAlignment="Center" Background="{DynamicResource OverlayTrack}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.35" />
+                </Border.Effect>
                 <TextBlock x:Name="ArtPlaceholder" Text="&#xE8D6;" FontFamily="{StaticResource IconFont}"
                            FontSize="24" Foreground="{DynamicResource OverlaySub}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -65,11 +68,18 @@
                 <TextBlock x:Name="PosText" FontSize="11" MinWidth="34" Foreground="{DynamicResource OverlaySub}"
                            VerticalAlignment="Center" Text="0:00" />
                 <Grid x:Name="Bar" Grid.Column="1" Height="14" Margin="6,0" Background="Transparent"
-                      MouseLeftButtonDown="Bar_MouseLeftButtonDown">
+                      MouseLeftButtonDown="Bar_MouseLeftButtonDown"
+                      MouseEnter="Bar_MouseEnter" MouseLeave="Bar_MouseLeave">
                     <Border x:Name="BarTrack" Height="4" CornerRadius="2" VerticalAlignment="Center"
                             Background="{DynamicResource OverlayTrack}" />
                     <Border x:Name="BarFill" Height="4" CornerRadius="2" VerticalAlignment="Center"
-                            HorizontalAlignment="Left" Width="0" Background="{DynamicResource OverlayFg}" />
+                            HorizontalAlignment="Left" Width="0" Background="{DynamicResource OverlayAccentBar}" />
+                    <Ellipse x:Name="BarKnob" Width="11" Height="11" HorizontalAlignment="Left" VerticalAlignment="Center"
+                             Fill="White" Visibility="Hidden" IsHitTestVisible="False">
+                        <Ellipse.Effect>
+                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.4" />
+                        </Ellipse.Effect>
+                    </Ellipse>
                 </Grid>
                 <TextBlock x:Name="LenText" Grid.Column="2" FontSize="11" MinWidth="34" TextAlignment="Right"
                            Foreground="{DynamicResource OverlaySub}" VerticalAlignment="Center" Text="0:00" />
@@ -77,18 +87,18 @@
 
             <!-- Controls -->
             <Grid x:Name="ControlsRow" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0">
-                <Button x:Name="StopBtn" Style="{StaticResource IconButton}" HorizontalAlignment="Left"
+                <Button x:Name="StopBtn" Style="{StaticResource QuietButton}" VerticalAlignment="Center" HorizontalAlignment="Left"
                         Content="&#xE71A;" Click="Stop_Click"
                         ToolTip="{Binding [Stop], Source={x:Static local:Loc.I}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button x:Name="PrevBtn" Style="{StaticResource IconButton}" Content="&#xE892;" Margin="0,0,8,0"
+                    <Button x:Name="PrevBtn" Style="{StaticResource IconButton}" Content="&#xE892;" Margin="0,0,10,0" VerticalAlignment="Center"
                             Click="Prev_Click" ToolTip="{Binding [Previous], Source={x:Static local:Loc.I}}" />
                     <Button x:Name="PlayBtn" Style="{StaticResource PlayButton}" Content="&#xE768;"
                             Click="Play_Click" ToolTip="{Binding [PlayPause], Source={x:Static local:Loc.I}}" />
-                    <Button x:Name="NextBtn" Style="{StaticResource IconButton}" Content="&#xE893;" Margin="8,0,0,0"
+                    <Button x:Name="NextBtn" Style="{StaticResource IconButton}" Content="&#xE893;" Margin="10,0,0,0" VerticalAlignment="Center"
                             Click="Next_Click" ToolTip="{Binding [Next], Source={x:Static local:Loc.I}}" />
                 </StackPanel>
-                <Button x:Name="SettingsBtn" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
+                <Button x:Name="SettingsBtn" Style="{StaticResource QuietButton}" VerticalAlignment="Center" HorizontalAlignment="Right"
                         Content="&#xE713;" Click="Settings_Click"
                         ToolTip="{Binding [Settings], Source={x:Static local:Loc.I}}" />
             </Grid>
