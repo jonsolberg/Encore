@@ -1,6 +1,4 @@
-<img src="docs/icon.png" width="96" align="right" alt="">
-
-# Encore
+# Encore (Windows)
 
 A small overlay for Windows that shows what's playing (Spotify, browsers, Media Player and other apps that use the Windows media controls) with buttons to play/pause, stop, skip forward and back.
 
