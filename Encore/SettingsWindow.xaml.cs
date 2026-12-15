@@ -17,6 +17,7 @@ public partial class SettingsWindow : Window
     {
         ThemeMode = Theme.WindowThemeMode(S.Theme);
         InitializeComponent();
+        Theme.ApplyAccent(Resources); // after XAML, which sets its own Resources
         DataContext = S;
 
         FillScreens();

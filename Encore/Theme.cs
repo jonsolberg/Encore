@@ -20,15 +20,29 @@ public static class Theme
         catch { return true; }
     }
 
-    static Color Accent()
+    /// <summary>Encore's own accent, the teal-blue from the icon.</summary>
+    public static readonly Color Brand = Color.FromRgb(0x1A, 0x8F, 0xCB);
+
+    static Color Accent() => Brand;
+
+    /// <summary>Makes Fluent controls in a window use Encore's accent instead of the Windows one.</summary>
+    public static void ApplyAccent(ResourceDictionary r)
     {
-        try
+        var shades = new (object colorKey, object brushKey, Color c)[]
         {
-            var c = new Windows.UI.ViewManagement.UISettings()
-                .GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent);
-            return Color.FromArgb(255, c.R, c.G, c.B);
+            (SystemColors.AccentColorKey, SystemColors.AccentColorBrushKey, Brand),
+            (SystemColors.AccentColorLight1Key, SystemColors.AccentColorLight1BrushKey, Color.FromRgb(0x3A, 0xA6, 0xDB)),
+            (SystemColors.AccentColorLight2Key, SystemColors.AccentColorLight2BrushKey, Color.FromRgb(0x63, 0xBD, 0xE6)),
+            (SystemColors.AccentColorLight3Key, SystemColors.AccentColorLight3BrushKey, Color.FromRgb(0x8F, 0xD3, 0xF0)),
+            (SystemColors.AccentColorDark1Key, SystemColors.AccentColorDark1BrushKey, Color.FromRgb(0x15, 0x77, 0xAB)),
+            (SystemColors.AccentColorDark2Key, SystemColors.AccentColorDark2BrushKey, Color.FromRgb(0x10, 0x5E, 0x88)),
+            (SystemColors.AccentColorDark3Key, SystemColors.AccentColorDark3BrushKey, Color.FromRgb(0x0B, 0x46, 0x64)),
+        };
+        foreach (var (ck, bk, c) in shades)
+        {
+            r[ck] = c;
+            r[bk] = Frozen(c);
         }
-        catch { return Color.FromRgb(0x4C, 0xC2, 0xFF); }
     }
 
     public static ThemeMode WindowThemeMode(ThemeChoice t) => t switch
