@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>Encore</AssemblyName>
+    <RootNamespace>Encore</RootNamespace>
+    <ApplicationIcon>Assets\encore.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <Version>1.0.0</Version>
+    <Product>Encore</Product>
+    <Authors>Jon Solberg</Authors>
+    <Copyright>Copyright © 2026 Jon Solberg</Copyright>
+    <Description>Now playing overlay for Windows</Description>
+
+    <!-- Fluent theme (ThemeMode) is still marked experimental -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\encore.ico" />
+    <Resource Include="Assets\encore.png" />
+  </ItemGroup>
+
+</Project>
