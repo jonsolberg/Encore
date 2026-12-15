@@ -70,7 +70,8 @@ static class Native
     public static void SetExStyle(IntPtr hwnd, int flag, bool on)
     {
         long ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
-        long n = on ? ex | flag : ex & ~flag;
+        long f = (uint)flag;
+        long n = on ? ex | f : ex & ~f;
         if (n != ex) SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(n));
     }
 }
