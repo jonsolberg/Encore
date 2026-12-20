@@ -228,6 +228,40 @@ public sealed class MediaService
         catch { return null; }
     }
 
+    /// <summary>
+    /// Some apps don't raise PlaybackInfoChanged when the keyboard's media keys are used,
+    /// so the overlay polls the cheap playback/timeline state about once a second.
+    /// </summary>
+    public void Poll()
+    {
+        if (_mgr == null) return;
+        try
+        {
+            if (Pinned == null)
+            {
+                var cur = _mgr.GetCurrentSession();
+                if ((cur?.SourceAppUserModelId ?? "") != Current.SourceId)
+                {
+                    PickSession();
+                    return;
+                }
+            }
+            var s = _session;
+            if (s == null) return;
+            var pb = s.GetPlaybackInfo();
+            var c = pb.Controls;
+            var tl = s.GetTimelineProperties();
+            bool playing = pb.PlaybackStatus == GStatus.Playing;
+            if (playing != Current.IsPlaying
+                || c.IsNextEnabled != Current.CanNext
+                || c.IsPreviousEnabled != Current.CanPrevious
+                || tl.EndTime != Current.End
+                || tl.LastUpdatedTime != Current.PositionUpdated)
+                _ = RefreshAsync(false);
+        }
+        catch { }
+    }
+
     // ---- commands ----
     public async void PlayPause() { try { if (_session != null) await _session.TryTogglePlayPauseAsync(); } catch { } }
     public async void Stop() { try { if (_session != null) await _session.TryStopAsync(); } catch { } }

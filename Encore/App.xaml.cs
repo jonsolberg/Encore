@@ -58,10 +58,21 @@ public partial class App : Application
 
         Settings.PropertyChanged += OnSettingChanged;
         _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); Settings.Save(); };
+        // Windows sends these for many unrelated reasons (also when windows are maximised or
+        // go fullscreen), so only react when dark mode or the accent colour really changed.
+        string themeSig = Theme.Signature(Settings);
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += (_, ev) =>
         {
-            if (ev.Category is Microsoft.Win32.UserPreferenceCategory.General or Microsoft.Win32.UserPreferenceCategory.Color)
-                Dispatcher.InvokeAsync(() => { Theme.Apply(Settings); _overlay?.ApplySettings(); });
+            if (ev.Category is not (Microsoft.Win32.UserPreferenceCategory.General or Microsoft.Win32.UserPreferenceCategory.Color))
+                return;
+            Dispatcher.InvokeAsync(() =>
+            {
+                var sig = Theme.Signature(Settings);
+                if (sig == themeSig) return;
+                themeSig = sig;
+                Theme.Apply(Settings);
+                _overlay?.ApplySettings(wake: false);
+            });
         };
 
         await Media.InitAsync();

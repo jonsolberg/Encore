@@ -10,6 +10,9 @@ public static class Theme
 {
     public static bool IsDark { get; private set; } = true;
 
+    /// <summary>Dark mode and accent as last applied; lets callers skip no-op system notifications.</summary>
+    public static string Signature(Settings s) => $"{s.Theme}|{s.Backdrop}|{(s.Theme == ThemeChoice.Auto ? SystemIsDark() : false)}|{Accent()}";
+
     public static bool SystemIsDark()
     {
         try
@@ -20,10 +23,20 @@ public static class Theme
         catch { return true; }
     }
 
-    /// <summary>Encore's own accent, the teal-blue from the icon.</summary>
-    public static readonly Color Brand = Color.FromRgb(0x1A, 0x8F, 0xCB);
+    /// <summary>The Windows accent colour (Settings → Personalisation → Colours).</summary>
+    static Color Accent()
+    {
+        try
+        {
+            var c = new Windows.UI.ViewManagement.UISettings()
+                .GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent);
+            return Color.FromArgb(255, c.R, c.G, c.B);
+        }
+        catch { return Color.FromRgb(0x00, 0x78, 0xD4); }
+    }
 
-    static Color Accent() => Brand;
+    /// <summary>Fallback/brand colour, only used where no accent can be read.</summary>
+    public static readonly Color Brand = Color.FromRgb(0x1A, 0x8F, 0xCB);
 
     /// <summary>Makes Fluent controls in a window use Encore's accent instead of the Windows one.</summary>
     public static void ApplyAccent(ResourceDictionary r)
@@ -101,6 +114,8 @@ public static class Theme
         r["OverlayAccentFill"] = Gradient(Mix(accent, Colors.White, 0.22), Mix(accent, Colors.Black, 0.08));
         r["OverlayAccentBar"] = Horizontal(Mix(accent, Colors.White, 0.15), accent);
         r["OverlayAccentColor"] = accent;
+        r["OverlayAccentSoft"] = Frozen(Color.FromArgb(0x90, accent.R, accent.G, accent.B));
+        r["OverlayAccentText"] = Frozen(IsDark ? Mix(accent, Colors.White, 0.35) : Mix(accent, Colors.Black, 0.1));
         r["MenuBg"] = Frozen(IsDark ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF9, 0xF9, 0xF9));
         r["MenuFg"] = Frozen(IsDark ? Color.FromRgb(0xF2, 0xF2, 0xF2) : Color.FromRgb(0x1A, 0x1A, 0x1A));
         r["MenuHover"] = Frozen(IsDark ? Color.FromRgb(0x3D, 0x3D, 0x3D) : Color.FromRgb(0xE8, 0xE8, 0xEC));

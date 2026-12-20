@@ -35,6 +35,8 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource OverlayBtnHoverBg}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource OverlayAccentSoft}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OverlayAccentText}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="RenderTransform" Value="{StaticResource Pressed}" />
@@ -62,7 +64,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource OverlayHover}" />
-                                <Setter Property="Foreground" Value="{DynamicResource OverlayFg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource OverlayAccentText}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="RenderTransform" Value="{StaticResource Pressed}" />

@@ -26,8 +26,14 @@ public partial class OverlayWindow : Window
     bool _hotkeysOn;
     bool _fadedOut;      // fully faded: invisible and click-through until the next song
     bool _clickThroughOn;
-    bool? _wasPlaying;
-    string _lastTrack = "";
+    // Wake-up on media changes: a change must hold for a moment before it counts,
+    // so apps that briefly re-send their info (Firefox on tab switch / fullscreen) don't wake it.
+    string _shownTrack = "";
+    bool _shownPlaying;
+    string _candTrack = "";
+    bool _candPlaying;
+    bool _candPending;
+    DateTime _candSince;
 
     const int HK_PLAY = 1, HK_PREV = 2, HK_NEXT = 3, HK_TOGGLE = 4, HK_CLICK = 5;
 
@@ -44,7 +50,6 @@ public partial class OverlayWindow : Window
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.InvokeAsync(ApplyPosition);
 
         Media.Changed += UpdateMedia;
-        Media.TrackChanged += Wake;
         Loc.I.Changed += UpdateMedia;
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -57,7 +62,7 @@ public partial class OverlayWindow : Window
 
     // ---------- settings ----------
 
-    public void ApplySettings()
+    public void ApplySettings(bool wake = true)
     {
         double z = S.Size switch { OverlaySize.Small => 0.85, OverlaySize.Large => 1.25, _ => 1.0 };
         Zoom.ScaleX = Zoom.ScaleY = z;
@@ -77,7 +82,7 @@ public partial class OverlayWindow : Window
 
         RegisterHotkeys(S.Hotkeys);
         _opacityTarget = -1; // force re-evaluation in Tick
-        Wake();
+        if (wake) Wake();
         UpdateMedia();
         ApplyPosition();
     }
@@ -107,12 +112,24 @@ public partial class OverlayWindow : Window
         var m = Media.Current;
         bool has = m.HasSession;
 
-        // Come back from a fade on a new song or play/pause.
-        string track = m.SourceId + "|" + m.Title + "|" + m.Artist;
-        if ((_wasPlaying.HasValue && _wasPlaying != m.IsPlaying) || (_lastTrack.Length > 0 && track != _lastTrack))
-            Wake();
-        _wasPlaying = m.IsPlaying;
-        _lastTrack = track;
+        // Note media changes; Tick decides when they're real (see CheckMediaChange).
+        if (!has)
+        {
+            _shownTrack = "";
+            _candPending = false;
+        }
+        else if (m.Title.Length > 0)
+        {
+            string track = m.Title + "|" + m.Artist;
+            if (!_candPending ? (track != _shownTrack || m.IsPlaying != _shownPlaying)
+                              : (track != _candTrack || m.IsPlaying != _candPlaying))
+            {
+                _candTrack = track;
+                _candPlaying = m.IsPlaying;
+                _candSince = DateTime.Now;
+                _candPending = true;
+            }
+        }
 
         if (!has)
         {
@@ -181,8 +198,8 @@ public partial class OverlayWindow : Window
                     && !(S.HideInFullscreen && _fullscreen);
         if (want && !IsVisible)
         {
+            // No Wake() here: coming back after a fullscreen app shouldn't pop it up.
             Show();
-            Wake();
             Dispatcher.InvokeAsync(ApplyPosition, DispatcherPriority.Loaded);
         }
         else if (!want && IsVisible)
@@ -256,10 +273,23 @@ public partial class OverlayWindow : Window
 
     // ---------- timer: progress, hover, fade, fullscreen ----------
 
+    void CheckMediaChange()
+    {
+        if (!_candPending || (DateTime.Now - _candSince).TotalMilliseconds < 900) return;
+        _candPending = false;
+        bool firstMedia = _shownTrack.Length == 0;
+        bool changed = _candTrack != _shownTrack || _candPlaying != _shownPlaying;
+        _shownTrack = _candTrack;
+        _shownPlaying = _candPlaying;
+        if (changed && (!firstMedia || _candPlaying)) Wake();
+    }
+
     void Tick(object? sender, EventArgs e)
     {
         _tick++;
         UpdateProgress();
+        CheckMediaChange();
+        if (_tick % 4 == 0) Media.Poll();
 
         bool hover = false;
         if (IsVisible && Native.GetCursorPos(out var p) && Native.GetWindowRect(_hwnd, out var r))
