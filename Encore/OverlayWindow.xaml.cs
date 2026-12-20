@@ -46,7 +46,7 @@ public partial class OverlayWindow : Window
         Native.SetExStyle(_hwnd, Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE, true);
         HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
 
-        SizeChanged += (_, _) => ApplyPosition();
+        SizeChanged += (_, _) => Dispatcher.InvokeAsync(ApplyPosition, DispatcherPriority.Background);
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.InvokeAsync(ApplyPosition);
 
         Media.Changed += UpdateMedia;

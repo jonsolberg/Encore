@@ -45,7 +45,7 @@ public partial class SettingsWindow : Window
     void OnSetting(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(Settings.Theme))
-            ThemeMode = Theme.WindowThemeMode(S.Theme);
+            Dispatcher.InvokeAsync(() => App.Instance.ReopenSettings());
     }
 
     void OnLanguage()

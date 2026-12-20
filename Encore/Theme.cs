@@ -83,11 +83,11 @@ public static class Theme
 
         var bg = IsDark ? Color.FromArgb(alpha, 0x1C, 0x1C, 0x1E) : Color.FromArgb(alpha, 0xF7, 0xF7, 0xF8);
         var fg = IsDark ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A);
-        var sub = IsDark ? Color.FromArgb(0xB4, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0xA0, 0, 0, 0);
+        var sub = IsDark ? Color.FromArgb(0xB4, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0x55, 0x5A, 0x62);
         var border = s.Backdrop == Backdrop.TextOnly
             ? Colors.Transparent
             : (IsDark ? Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x24, 0, 0, 0));
-        var track = IsDark ? Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x30, 0, 0, 0);
+        var track = IsDark ? Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xCF, 0xD2, 0xD8);
         var hover = IsDark ? Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x1A, 0, 0, 0);
         var shadow = IsDark ? Colors.Black : Colors.White;
 
@@ -100,14 +100,14 @@ public static class Theme
         // Raised round buttons
         r["OverlayBtnBg"] = IsDark
             ? Gradient(Color.FromArgb(0x38, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF))
-            : Gradient(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xEC, 0xEC, 0xF0));
+            : Gradient(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xE4, 0xE6, 0xEB));
         r["OverlayBtnHoverBg"] = IsDark
             ? Gradient(Color.FromArgb(0x50, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF))
             : Gradient(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xE0, 0xE0, 0xE6));
         r["OverlayBtnBorder"] = Gradient(
-            IsDark ? Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x10, 0, 0, 0),
-            IsDark ? Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x30, 0, 0, 0));
-        r["OverlayBtnShadow"] = IsDark ? 0.45 : 0.18;
+            IsDark ? Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xD5, 0xD8, 0xDE),
+            IsDark ? Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF) : Color.FromRgb(0xB8, 0xBC, 0xC4));
+        r["OverlayBtnShadow"] = IsDark ? 0.45 : 0.28;
 
         // Accent play button and progress
         var accent = Accent();

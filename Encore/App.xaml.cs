@@ -119,15 +119,36 @@ public partial class App : Application
         _saveTimer.Start();
     }
 
+    SettingsWindow NewSettingsWindow()
+    {
+        var w = new SettingsWindow();
+        w.Closed += (_, _) => { if (_settingsWindow == w) _settingsWindow = null; };
+        _settingsWindow = w;
+        return w;
+    }
+
+    /// <summary>Opens a fresh settings window in the same place, so a new theme applies everywhere.</summary>
+    public void ReopenSettings()
+    {
+        var old = _settingsWindow;
+        if (old == null) return;
+        var w = NewSettingsWindow();
+        w.WindowStartupLocation = WindowStartupLocation.Manual;
+        w.Left = old.Left;
+        w.Top = old.Top;
+        w.Width = old.Width;
+        w.Height = old.Height;
+        w.Show();
+        w.Tabs.SelectedIndex = old.Tabs.SelectedIndex;
+        w.Activate();
+        old.Close();
+    }
+
     public void OpenSettings(bool about = false, bool checkNow = false)
     {
         if (_settingsWindow == null)
-        {
-            _settingsWindow = new SettingsWindow();
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-            _settingsWindow.Show();
-        }
-        if (_settingsWindow.WindowState == WindowState.Minimized)
+            NewSettingsWindow().Show();
+        if (_settingsWindow!.WindowState == WindowState.Minimized)
             _settingsWindow.WindowState = WindowState.Normal;
         _settingsWindow.Activate();
         if (about) _settingsWindow.ShowAbout();

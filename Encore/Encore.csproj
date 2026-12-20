@@ -14,7 +14,7 @@
     <ApplicationIcon>Assets\encore.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>Encore</Product>
     <Authors>Jon Solberg</Authors>
     <Copyright>Copyright © 2026 Jon Solberg</Copyright>
