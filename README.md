@@ -2,6 +2,12 @@
 
 A small overlay for Windows that shows what's playing (Spotify, browsers, Media Player and other apps that use the Windows media controls) with buttons to play/pause, stop, skip forward and back.
 
+<p align="center">
+  <img src="docs/screenshot-overlay.png" width="300" alt="The overlay">
+  <img src="docs/screenshot-text-only.png" width="300" alt="Text-only background">
+  <img src="docs/screenshot-settings.png" width="200" alt="Settings">
+</p>
+
 ## Download
 
 **[Download Encore.exe](https://github.com/jonsolberg/Encore/releases/latest/download/Encore.exe)** — Windows 10/11, nothing to install. Just run it.
