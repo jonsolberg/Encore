@@ -92,29 +92,66 @@ public static class Updater
             }
         }
 
-        var script = Path.Combine(tmp, "update.cmd");
-        var sb = new StringBuilder();
-        sb.AppendLine("@echo off");
-        sb.AppendLine("chcp 65001 >nul");
-        sb.AppendLine("set tries=0");
-        sb.AppendLine(":wait");
-        sb.AppendLine("timeout /t 1 /nobreak >nul");
-        sb.AppendLine($"move /y \"{newExe}\" \"{exe}\" >nul 2>&1");
-        sb.AppendLine("if not errorlevel 1 goto done");
-        sb.AppendLine("set /a tries+=1");
-        sb.AppendLine("if %tries% lss 30 goto wait");
-        sb.AppendLine(":done");
-        sb.AppendLine($"start \"\" \"{exe}\"");
-        sb.AppendLine("(goto) 2>nul & del \"%~f0\"");
-        File.WriteAllText(script, sb.ToString(), new UTF8Encoding(false));
+        // Sanity check before we let it replace anything: a real Windows exe of a plausible size.
+        var info = new FileInfo(newExe);
+        using (var fs = File.OpenRead(newExe))
+        {
+            if (info.Length < 1_000_000 || fs.ReadByte() != 'M' || fs.ReadByte() != 'Z')
+                throw new InvalidDataException("Downloaded file is not a Windows program");
+        }
 
-        Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{script}\"")
+        // A small PowerShell script swaps the files once Encore has exited, then starts it again.
+        // Paths and the process id are passed as arguments, never written into the script.
+        var script = Path.Combine(tmp, "update.ps1");
+        File.WriteAllText(script, SwapScript, new UTF8Encoding(true));
+
+        var psi = new ProcessStartInfo("powershell.exe")
         {
             CreateNoWindow = true,
             UseShellExecute = false,
             WindowStyle = ProcessWindowStyle.Hidden,
-        });
+        };
+        foreach (var a in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                                  "-File", script, "-ProcessId", Environment.ProcessId.ToString(),
+                                  "-OldPath", exe, "-NewPath", newExe })
+            psi.ArgumentList.Add(a);
+        if (Process.Start(psi) == null) throw new InvalidOperationException("Could not start the updater");
     }
+
+    const string SwapScript = """
+        param([int]$ProcessId, [string]$OldPath, [string]$NewPath)
+        $log = Join-Path (Split-Path -LiteralPath $NewPath) 'update.log'
+        function Log([string]$m) { Add-Content -LiteralPath $log -Value ("{0:yyyy-MM-dd HH:mm:ss} {1}" -f (Get-Date), $m) }
+        Log "Updating $OldPath"
+        try { Wait-Process -Id $ProcessId -Timeout 30 -ErrorAction Stop } catch { }
+        $backup = "$OldPath.old"
+        $ok = $false
+        for ($i = 1; $i -le 40 -and -not $ok; $i++) {
+            try {
+                if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force -ErrorAction Stop }
+                Move-Item -LiteralPath $OldPath -Destination $backup -Force -ErrorAction Stop
+                try {
+                    Move-Item -LiteralPath $NewPath -Destination $OldPath -Force -ErrorAction Stop
+                    $ok = $true
+                } catch {
+                    Move-Item -LiteralPath $backup -Destination $OldPath -Force
+                    throw
+                }
+            } catch {
+                Log "Attempt $i failed: $($_.Exception.Message)"
+                Start-Sleep -Milliseconds 500
+            }
+        }
+        if ($ok) {
+            Log 'Updated'
+            Start-Process -FilePath $OldPath -ArgumentList '--updated'
+            Start-Sleep -Seconds 3
+            Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
+        } else {
+            Log 'Gave up, starting the old version'
+            Start-Process -FilePath $OldPath -ArgumentList '--update-failed'
+        }
+        """;
 
     public static void OpenUrl(string url)
     {

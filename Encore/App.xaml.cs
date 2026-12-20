@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -83,6 +84,12 @@ public partial class App : Application
             Settings.Save();
             Tray.Balloon("Encore", Loc.T("RunningBalloon"), () => OpenSettings());
         }
+
+        if (e.Args.Contains("--updated"))
+            Tray.Balloon("Encore", Loc.F("UpdatedBalloon", Updater.CurrentText));
+        else if (e.Args.Contains("--update-failed"))
+            Tray.Balloon(Loc.T("InstallFailed"), Loc.T("UpdateFailedBalloon"),
+                () => Updater.OpenUrl(Updater.RepoUrl + "/releases/latest"));
 
         if (Settings.CheckForUpdates)
         {
